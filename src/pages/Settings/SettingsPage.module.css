@@ -1,0 +1,3 @@
+.head { display: flex; align-items: center; min-height: var(--tap); }
+.back { display: grid; place-items: center; width: 36px; height: var(--tap); margin-left: -12px; }
+.end { height: 16px; }

@@ -1,0 +1,13 @@
+.wheel {
+  position: relative; height: calc(var(--notch) * 5); padding: calc(var(--notch) * 2) 0; overflow: hidden scroll; scrollbar-width: none;
+  scroll-snap-type: y mandatory; overscroll-behavior: contain; border-radius: 12px; outline-offset: -2px;
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.35), black 40%, black 60%, rgb(0 0 0 / 0.35));
+  mask-image: linear-gradient(rgb(0 0 0 / 0.35), black 40%, black 60%, rgb(0 0 0 / 0.35));
+}
+.wheel::-webkit-scrollbar { display: none; }
+.wheel > div {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: var(--notch); scroll-snap-align: center;
+  color: var(--text-2); font-size: calc(18px * var(--type)); cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.wheel > .chosen { color: var(--text); font-size: calc(25px * var(--type)); font-weight: 500; }
+.chosen small { padding-top: 5px; font-size: calc(14px * var(--type)); font-weight: 400; }

@@ -1,0 +1,65 @@
+/* The dialog fills the screen and holds its own scrim: older Safari cannot animate ::backdrop reliably. */
+.layer {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  border: 0; overflow: clip; background: none; color: var(--text);
+}
+.layer[open] { display: flex; flex-direction: column; justify-content: flex-end; }
+.layer::backdrop { background: none; }
+
+/* Taller than the layer, which moves if Safari pushes the page. */
+.scrim { position: absolute; inset: -100vh 0; background: var(--scrim); touch-action: none; }
+.panel {
+  position: relative; display: flex; flex-direction: column; width: 100%; max-width: var(--column); margin: 0 auto;
+  --tallest: calc(100% - env(safe-area-inset-top, 0px) - 20px);
+  height: var(--tallest);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; background: var(--surface); will-change: transform;
+}
+
+.panel[data-short] {
+  height: auto; max-height: var(--tallest); transition: translate 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  translate: 0 calc(-1 * max(0px, var(--lift, 0px) - env(safe-area-inset-bottom, 0px)));
+}
+/* Fills the gap below when the sheet is pulled up past its place. No taller than a pull can reach: Safari draws a very tall layer in pieces. */
+.panel::after { content: ''; position: absolute; inset: 100% 0 auto; height: 96px; background: inherit; }
+/*
+ * A short sheet moves above the keyboard, and this is behind the keyboard then. A layer of its own with one plain color
+ * is never drawn in pieces, so it is there from the first moment. It overlaps by a pixel, so that no line shows between.
+ */
+.panel[data-short]::after { top: calc(100% - 1px); height: 100vh; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .panel[data-short] { transition: none; } }
+
+.header, .header * { touch-action: none; }
+.header {
+  position: relative; flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 0 0 var(--page);
+  user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.header::before {
+  content: ''; position: absolute; top: 6px; left: 50%; width: 32px; height: 4px; margin-left: -16px;
+  border-radius: 2px; background: var(--text); opacity: 0.28;
+}
+.title { flex: 1; min-width: 0; padding: 6px 0; font-size: calc(22px * var(--type)); font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.close { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 12px; color: var(--text-2); }
+
+.body {
+  --end: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; font-size: calc(15px * var(--type));
+  /* The space at the top keeps the edge from cutting into the first line of text. */
+  padding: 6px var(--page) 0; scroll-padding-bottom: calc(max(var(--keyboard, 0px), 76px + var(--end)) + 12px);
+}
+.body > * { flex: none; }
+/* What the keyboard covers can be scrolled out from under it. */
+.body > .room { height: max(var(--keyboard, 0px) + 16px, var(--end)); }
+/* The button that finishes a form stays in one place, whatever the form shows. */
+.body > :global(.pinned-form) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.body > :global(.pinned-form) + .room { height: var(--keyboard, 0px); }
+.body :global(.pinned) {
+  position: sticky; z-index: 2; bottom: 0; margin: auto calc(-1 * var(--page)) 0; padding: 12px var(--page) var(--end); background: var(--surface);
+}
+.body :global(.pinned)::before {
+  content: ''; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(transparent, var(--surface)); pointer-events: none;
+}
+.body :global(.pinned) > :global(.button) { width: 100%; }
+.body :global(.pinned) > :global(.failed) { margin: 0 0 10px; }
+.body :global(.button) { font-size: calc(15px * var(--type)); }
+.close, .body :global(.button) { transition: transform 120ms ease-out; }
+.close:active, .body :global(.button):active { transform: scale(0.96); }

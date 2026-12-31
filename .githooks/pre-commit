@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stops a commit that holds keys, email addresses, personal paths or private files. Turn it on with: git config core.hooksPath .githooks
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+bad=$(printf '%s\n' "$files" | grep -E '(^|/)(HANDOFF\.md|\.dev\.vars.*|\.env.*|.*\.local|.*\.backup\.json)$|^(server|prototypes)/')
+if [ -n "$bad" ]; then echo "Private files must not be committed:"; echo "$bad"; exit 1; fi
+found=$(git diff --cached -U0 -- . ':!package-lock.json' ':!.githooks/pre-commit' | grep -E '^\+' \
+  | grep -vE 'noreply@anthropic\.com|users\.noreply\.github\.com|@example\.com' \
+  | grep -nE '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo)\.|C:[\\/]+Users|re_[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY|(SERVER_KEY|API_KEY|TOKEN)[ :=]+.?[A-Za-z0-9_-]{16,}')
+if [ -n "$found" ]; then echo "This looks like a key, an email address or a personal path:"; echo "$found" | cut -c1-80; exit 1; fi

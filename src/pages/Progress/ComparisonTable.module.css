@@ -1,0 +1,9 @@
+.table { width: 100%; margin: 22px 0 16px; border-collapse: collapse; font-size: calc(15px * var(--type)); font-variant-numeric: tabular-nums; }
+.table th, .table td { height: 36px; padding: 4px 0 4px 10px; border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; }
+.table tr > :first-child { padding-left: 0; text-align: left; }
+.table thead { color: var(--text-2); font-size: calc(13px * var(--type)); }
+.table thead th { height: 30px; }
+.table thead th:nth-child(3) { color: var(--text); }
+.table tbody tr:last-child > * { border: 0; }
+.table tbody td:nth-child(2) { color: var(--text-2); }
+.table tbody td:nth-child(3) { font-weight: 500; }

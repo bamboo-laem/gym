@@ -1,0 +1,26 @@
+/* Everything is on one screen, so that nothing has to be scrolled between sets. The chart takes what is left. */
+.page { --notch: 36px; }
+.head { display: flex; align-items: center; min-height: var(--tap); }
+.back { display: grid; place-items: center; width: 36px; height: var(--tap); margin-left: -12px; }
+.head h1 { flex: 1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(22px * var(--type)); overflow-wrap: anywhere; }
+.on { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-height: var(--tap); max-width: 38%; padding-left: 12px; color: var(--text-2); font-size: calc(14px * var(--type)); }
+.on span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.line h2 { flex: none; padding-top: 14px; }
+.line .hint { padding-top: 14px; color: var(--text-2); font-size: calc(14px * var(--type)); text-align: right; }
+.line button { min-height: var(--tap); font-weight: 500; }
+.wheels { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+.wheels::before { content: ''; position: absolute; inset: calc(var(--notch) * 2) 0; border-radius: 12px; background: var(--surface); }
+.save {
+  min-height: 50px; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+  font-size: calc(16px * var(--type)); font-weight: 500; transition: transform 120ms ease-out;
+}
+.save:active { transform: scale(0.98); }
+@media (max-height: 700px) {
+  .page { --notch: 30px; padding-top: calc(env(safe-area-inset-top, 0px) + 4px); }
+}
+@media (max-height: 600px) {
+  .page { --notch: 25px; }
+  .line h2, .line .hint { padding-top: 4px; }
+  .head h1 { font-size: calc(18px * var(--type)); }
+}

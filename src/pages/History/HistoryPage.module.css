@@ -1,0 +1,3 @@
+.empty { margin: 4px 0 20px; color: var(--text-2); font-size: calc(16px * var(--type)); }
+.more { margin-top: 16px; }
+.end { height: 16px; }

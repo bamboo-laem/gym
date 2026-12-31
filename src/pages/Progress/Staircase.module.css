@@ -1,0 +1,18 @@
+/* The edges fade, which shows that there is more to swipe to. */
+.box {
+  height: calc(64px * var(--type) + 96px); margin: 4px calc(-1 * var(--page)) 0; overflow: auto clip; scrollbar-width: none; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 44px, black calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, transparent, black 44px, black calc(100% - 44px), transparent);
+}
+.box, .box * { touch-action: pan-x pan-y; }
+.box::-webkit-scrollbar { display: none; }
+.stairs { display: flex; align-items: flex-end; width: max-content; height: 100%; padding: 0 44px 8px; }
+.step { position: relative; flex: none; width: calc(80px * var(--type)); padding: 4px 6px 4px 0; text-align: left; }
+.weight, .bar, .reps { display: block; }
+.weight { color: var(--text-2); font-size: calc(16px * var(--type)); line-height: 24px; white-space: nowrap; }
+.bar { height: 10px; margin: 3px 0; border-radius: 3px; background: var(--surface); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 3px; background: var(--past); }
+.reps { color: var(--text-2); font-size: calc(13px * var(--type)); }
+.step[aria-pressed='true'] .weight { color: var(--text); font-size: calc(20px * var(--type)); font-weight: 500; }
+.step[aria-pressed='true'] .bar span { background: var(--accent); }
+.step[aria-pressed='true'] .reps { color: var(--text); font-weight: 500; }

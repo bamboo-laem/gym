@@ -1,0 +1,11 @@
+.fields { display: flex; gap: 10px; }
+.fields button { flex: 1; min-height: 64px; padding: 8px 14px; border-radius: 12px; background: var(--bg); text-align: left; }
+.fields [aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.fields span, .fields b { display: block; }
+.fields b { min-height: 1.2em; font-size: calc(25px * var(--type)); font-weight: 500; line-height: 1.2; }
+.problem { min-height: 26px; padding: 5px 0; color: var(--danger); font-size: calc(13px * var(--type)); line-height: 16px; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.keys button { display: grid; place-items: center; height: 48px; border-radius: 10px; background: var(--old); font-size: calc(20px * var(--type)); }
+.keys button:active { background: var(--past); }
+.done { width: 100%; min-height: 50px; margin-top: 14px; }
+.extra { width: 100%; min-height: var(--tap); margin-top: 4px; color: var(--danger); font-size: calc(15px * var(--type)); }

@@ -1,0 +1,9 @@
+.weeks { display: flex; gap: 6px; }
+.weeks li { flex: 1; text-align: center; }
+.space { display: flex; flex-direction: column; justify-content: flex-end; height: 130px; }
+.kg { margin-bottom: 4px; font-size: calc(12px * var(--type)); line-height: 1; }
+.bar, .now { flex-shrink: 1; min-height: 1px; border-radius: 4px 4px 0 0; background: var(--past); }
+.now { background: var(--accent); }
+.day { display: block; padding-top: 6px; border-top: 1px solid var(--line); color: var(--text-2); font-size: calc(11px * var(--type)); line-height: 1.2; }
+.weeks li:last-child .day { color: var(--text); font-weight: 500; }
+.note { margin: 10px 4px 16px; }

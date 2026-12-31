@@ -1,0 +1,15 @@
+.gym { display: flex; align-items: center; gap: 6px; min-height: var(--tap); max-width: 50%; font-size: calc(14px * var(--type)); }
+.gym span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Swiped sideways when the text is large. */
+.muscles { display: flex; gap: 20px; margin: 8px calc(-1 * var(--page)) 0; padding: 0 var(--page); overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.muscles, .muscles * { touch-action: pan-x pan-y; }
+.muscles button { position: relative; flex: none; height: var(--tap); color: var(--text-2); font-size: calc(14px * var(--type)); }
+.muscles [aria-pressed='true'] { color: var(--text); font-weight: 500; }
+.muscles [aria-pressed='true']::after { content: ''; position: absolute; inset: auto 0 4px; height: 2px; border-radius: 1px; background: var(--accent); }
+.done { margin-top: 12px; padding: 2px 16px; border-radius: var(--radius); box-shadow: inset 0 0 0 1.5px var(--past); }
+.done > * + * { border-top: 1px solid var(--line); }
+.tick { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.finish { width: 100%; min-height: 48px; font-size: calc(15px * var(--type)); font-weight: 500; }
+.nothing { margin: 24px 4px 8px; color: var(--text-2); }
+.wrap { text-align: left; overflow-wrap: anywhere; }
+.cancel { align-self: flex-start; min-height: var(--tap); padding: 0 4px; color: var(--text-2); font-size: calc(14px * var(--type)); }

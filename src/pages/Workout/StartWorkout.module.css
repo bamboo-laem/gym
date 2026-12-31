@@ -1,0 +1,14 @@
+.settings { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: -12px; color: var(--text-2); }
+.question { color: var(--text-2); font-size: calc(16px * var(--type)); }
+.first { margin-top: 20px; padding: 20px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); --drawing: var(--on-accent); }
+.name { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.name h2 { font-size: calc(22px * var(--type)); line-height: 1.2; overflow-wrap: anywhere; }
+.name p { margin-top: 2px; font-size: calc(14px * var(--type)); }
+.name svg { margin: -8px 0 -4px; }
+.start {
+  width: 100%; min-height: 50px; margin-top: 22px; border-radius: 25px; background: var(--bg); color: var(--text);
+  font-size: calc(16px * var(--type)); font-weight: 500; transition: transform 120ms ease-out;
+}
+.start:active { transform: scale(0.98); }
+.add { margin-top: 20px; min-height: 50px; }
+.others { margin-top: 12px; }

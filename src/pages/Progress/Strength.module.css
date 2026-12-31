@@ -1,0 +1,3 @@
+.now { margin-top: 18px; font-size: calc(24px * var(--type)); line-height: 1.2; }
+.changes { margin-top: 3px; }
+.trend { margin: 10px 0 2px; font-size: calc(15px * var(--type)); font-weight: 500; }

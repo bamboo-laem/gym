@@ -1,0 +1,15 @@
+# Private, or made by a command. HANDOFF.md must never be committed.
+HANDOFF.md
+*.local
+.env*
+.dev.vars
+*.backup.json
+# The code of the backup server, and drawings made with private data.
+/server/
+/prototypes/
+node_modules
+dist
+.claude/settings.local.json
+dev-dist
+test-results
+playwright-report

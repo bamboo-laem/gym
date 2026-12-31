@@ -1,0 +1,14 @@
+.box { position: relative; margin-top: 14px; }
+.chart { position: absolute; overflow: visible; }
+.chart text { fill: var(--text-2); font-size: calc(13px * var(--type)); }
+.chart .chosen text, .chart .strong { fill: var(--text); font-weight: 500; }
+.chart .halo { stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.grid { stroke: var(--line); }
+.band { fill: var(--surface); }
+.trend { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.line { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--text-2); stroke: var(--bg); stroke-width: 2; }
+.now { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.next { fill: var(--bg); stroke: var(--accent); stroke-width: 2.5; }
+.toNext { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 4; }
+.goal { stroke: var(--accent); stroke-width: 1.5; }

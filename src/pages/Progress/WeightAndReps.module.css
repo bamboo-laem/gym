@@ -1,0 +1,6 @@
+.now { margin-top: 6px; font-size: calc(24px * var(--type)); line-height: 1.25; }
+.head { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-bottom: 6px; color: var(--text-2); font-size: calc(13px * var(--type)); }
+.head span:last-child, .list span:last-child { text-align: right; }
+.list { margin-bottom: 16px; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; border-top: 1px solid var(--line); font-size: calc(16px * var(--type)); }
+.list li:first-child { font-weight: 500; }

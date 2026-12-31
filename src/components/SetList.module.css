@@ -1,0 +1,4 @@
+.sets li + li { border-top: 1px solid var(--line); }
+.sets button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 46px; text-align: left; }
+.nth { width: 18px; color: var(--text-2); font-size: calc(13px * var(--type)); }
+.what { flex: 1; font-size: calc(16px * var(--type)); }
