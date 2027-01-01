@@ -65,9 +65,12 @@ test('last time stands beside today, set by set', async ({ page }) => {
   await page.getByRole('button', { name: 'Start here' }).click();
   await page.getByRole('button', { name: /^Bench press/ }).click();
   await expect(page.getByText(/^1,910 kg last time, /)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Workout' })).toHaveAttribute('aria-current', 'page');
   const last = page.getByRole('list', { name: 'Last time, set by set' });
   await expect(last.getByRole('listitem')).toHaveText(['25× 10', '45× 10', '55× 11', '55× 11']);
   await wheel(page, 'Reps').press('ArrowUp');
+  // What is saved is what stands in the middle, so the wheel has to arrive first.
+  await expect(save(page)).toHaveAccessibleName('Save set, 25 kg for 11 reps');
   await save(page).click();
   await expect(page.getByText('▲ 25 kg ahead of last time after 1 set')).toBeVisible();
   await expect(last.locator('[aria-current]')).toHaveText('45× 10');

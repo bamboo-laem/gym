@@ -8,7 +8,8 @@ const phone = { ...devices['iPhone 14'], defaultBrowserType: undefined };
 export default defineConfig({
   testDir: 'e2e',
   workers: 3,
-  reporter: 'list',
+  // On GitHub, a failed test is also named on the page of the run.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: { baseURL: address, ...phone, locale: 'en-NZ' },
   projects: [
     { name: 'chrome', use: { browserName: 'chromium', ...(process.env.CI ? {} : { channel: 'chrome' }) } },
