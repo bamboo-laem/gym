@@ -24,7 +24,7 @@ test('stays quick with years of training', async ({ page, browserName }) => {
     pick: await time(async () => { await page.getByRole('button', { name: 'Start here' }).click(); await page.getByText('Your recent ones').waitFor(); }),
     log: await time(async () => { await page.getByRole('button', { name: /^Single arm/ }).first().click(); await page.getByRole('heading', { name: 'Set 1' }).waitFor(); }),
     save: await time(async () => { await page.getByRole('button', { name: /^Save / }).click(); await page.getByRole('heading', { name: 'Set 2' }).waitFor(); }),
-    progress: await time(async () => { await page.getByRole('link', { name: 'Progress' }).click(); await page.getByText('for one rep').waitFor(); }),
+    progress: await time(async () => { await page.getByRole('link', { name: 'Progress' }).click(); await page.getByText(/^Estimated max/).first().waitFor(); }),
     history: await time(async () => { await page.getByRole('link', { name: 'History' }).click(); await page.getByRole('button', { name: 'Show earlier workouts' }).waitFor(); }),
   };
   console.log(took);

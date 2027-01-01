@@ -1,3 +1,4 @@
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 8px; }
 .steps button { height: 52px; border-radius: 12px; background: var(--bg); font-size: calc(17px * var(--type)); }
 .steps [aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 500; }
+.steps .whole { grid-column: 1 / -1; font-size: calc(16px * var(--type)); }

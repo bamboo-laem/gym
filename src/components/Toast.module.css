@@ -1,6 +1,6 @@
-/* At the top, because what is tapped next is at the end of the screen. */
+/* Above the tabs, where it covers only a list that can be scrolled. */
 .place {
-  position: fixed; z-index: 6; inset: calc(env(safe-area-inset-top, 0px) + 8px) var(--page) auto;
+  position: fixed; z-index: 6; inset: auto var(--page) calc(var(--bar-space) + 8px);
   display: grid; justify-items: center; pointer-events: none;
 }
 .toast {
@@ -13,4 +13,8 @@
   text-decoration: underline; text-underline-offset: 3px; transition: transform 120ms ease-out;
 }
 .toast button:active { transform: scale(0.94); }
-@keyframes rise { from { transform: translateY(-8px); opacity: 0; } }
+/* While logging, Save is there. So it covers the total for a moment, below the buttons of the head. */
+:global(:root:has([data-logging])) .place { inset: calc(env(safe-area-inset-top, 0px) + 64px) var(--page) auto; }
+/* A sheet that stays open below a message is a list, so its end is free. */
+:global(:root:has([data-logging])) dialog .place, dialog .place { inset: auto var(--page) calc(env(safe-area-inset-bottom, 0px) + 16px); }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }

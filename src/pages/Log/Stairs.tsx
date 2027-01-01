@@ -9,6 +9,8 @@ interface Props {
   today: WorkSet[];
   last: Session | undefined;
   measure: Measure;
+  /** A set of last time was tapped, to do the same. */
+  onCopy: (set: WorkSet) => void;
 }
 
 /** Fewer sets than this would make the steps too wide. */
@@ -18,7 +20,7 @@ const MOST = 8;
 const WIDE = 5;
 
 /** Each set climbs from the one before. What is still to come is drawn as last time's steps, with their numbers, and the row below keeps all of those. */
-export function Stairs({ today, last, measure }: Props) {
+export function Stairs({ today, last, measure, onCopy }: Props) {
   const done = stairsOf(today, measure);
   const then = stairsOf(last?.sets ?? [], measure);
   const count = Math.max(done.length, then.length, FEWEST);
@@ -48,9 +50,9 @@ export function Stairs({ today, last, measure }: Props) {
       </div>
       {last && (
         <>
-          <p className={styles.label} id="last-sets">Last time, set by set</p>
+          <p className={styles.label} id="last-sets">Last time. Tap one to copy it</p>
           <ol className={styles.row} style={grid} data-narrow={isNarrow} aria-labelledby="last-sets">
-            {shown.map((i) => then[i] && <li key={i} aria-current={i === done.length || undefined} aria-label={setText(then[i].set)}><SetNumbers set={then[i].set} /></li>)}
+            {shown.map((i) => then[i] && <li key={i} aria-current={i === done.length || undefined}><button type="button" aria-label={`Copy ${setText(then[i].set)}`} onClick={() => onCopy(then[i]!.set)}><SetNumbers set={then[i].set} /></button></li>)}
           </ol>
         </>
       )}

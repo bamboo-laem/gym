@@ -10,10 +10,11 @@ interface Props {
   today: WorkSet[];
   last: Session | undefined;
   measure: Measure;
+  onCopy: (set: WorkSet) => void;
 }
 
 /** The work done so far on this exercise, against last time after as many sets. */
-export function VolumeToday({ today, last, measure }: Props) {
+export function VolumeToday({ today, last, measure, onCopy }: Props) {
   const date = useToday();
   const total = totalOf(today, measure);
   const unit = measure === 'kg' ? 'kg' : total === 1 ? 'rep' : 'reps';
@@ -25,7 +26,7 @@ export function VolumeToday({ today, last, measure }: Props) {
           ? <Lead by={leadOf(today, last, measure)} sets={today.length} ofLast={last.sets.length} measure={measure} />
           : `${totalText(totalOf(last.sets, measure), measure)} last time, ${dayText(last.at, date).replace('Today', 'earlier today')}`)}
       </p>
-      <Stairs today={today} last={last} measure={measure} />
+      <Stairs today={today} last={last} measure={measure} onCopy={onCopy} />
     </>
   );
 }

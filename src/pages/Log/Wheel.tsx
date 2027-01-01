@@ -37,7 +37,13 @@ export function Wheel({ label, unit, start, around, onChange, onType }: Props) {
     const element = box.current!;
     const put = () => { element.scrollTop = values.indexOf(place.current) * rowHeight(); };
     put();
-    const observer = new ResizeObserver(put);
+    // It also reports once at the start, when a turn may have begun already.
+    let height = rowHeight();
+    const observer = new ResizeObserver(() => {
+      if (rowHeight() === height) return;
+      height = rowHeight();
+      put();
+    });
     observer.observe(element);
     return () => {
       observer.disconnect();

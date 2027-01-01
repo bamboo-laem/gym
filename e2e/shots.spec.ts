@@ -13,6 +13,7 @@ test('pictures', async ({ page }, info) => {
   await page.waitForTimeout(5300);
   await shot('01-start');
   await page.goto('/#/week'); await shot('10-week');
+  await page.goto('/#/progress'); await shot('19-progress');
   await page.goto('/#/progress/bench'); await shot('11-strength');
   await page.getByRole('button', { name: 'Weight and reps' }).click(); await shot('12-reps');
   await page.goto('/#/history'); await shot('13-history');
@@ -48,7 +49,8 @@ for (const [name, width, height, textSize, theme] of [['tiny', 320, 568, 'small'
     await fill(page, name === 'tiny' ? years(40) : usual);
     await shot('1');
     await page.goto('/#/week'); await shot('5');
-    await page.goto('/#/progress'); await shot('3');
+    await page.goto('/#/progress'); await shot('6');
+    await page.locator('.group button').first().click(); await shot('3');
     await page.getByRole('button', { name: 'Weight and reps' }).click(); await shot('4');
     await page.goto('/#/');
     await page.getByRole('button', { name: 'Start here' }).click();

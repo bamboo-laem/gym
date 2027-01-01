@@ -14,9 +14,15 @@ export function LogPage() {
   const station = stations.get(stationId);
   const watch = useMemo(() => repository.watchStation(stationId), [repository, stationId]);
   const sets = useWatch(watch);
+  const latest = useWatch(repository.watchLatest);
   const workoutId = active?.workout.id;
   const past = useMemo(() => sets && sessionsOf(sets.filter((set) => set.workoutId !== workoutId)), [sets, workoutId]);
 
   if (!active || !station) return <NotThere />;
-  return past && <LogSets key={station.id} station={station} workout={active.workout} past={past} today={active.sets.filter((set) => set.stationId === station.id)} />;
+  if (!past || !latest) return null;
+  const neighbours = latest.filter(([first]) => {
+    const other = stations.get(first!.stationId);
+    return other && other.id !== station.id && other.gymId === station.gymId && other.unit === station.unit;
+  });
+  return <LogSets key={station.id} station={station} workout={active.workout} past={past} neighbours={neighbours} today={active.sets.filter((set) => set.stationId === station.id)} />;
 }

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useServices, useTraining } from '../../app/TrainingContext';
@@ -8,6 +8,7 @@ import { Drawing } from '../../components/Drawing';
 import { MachineSheet } from '../../components/MachineSheet';
 import { Row } from '../../components/Row';
 import { SearchField } from '../../components/SearchField';
+import { Tappable } from '../../components/Tappable';
 import { ago, dayOf, EQUIPMENT_NAMES, MUSCLE_NAMES, plural, setText, totalText } from '../../components/text';
 import { isSameName, searchExercises } from '../../domain/catalog';
 import { exercisesIn, type ExerciseHere } from '../../domain/exerciseList';
@@ -78,16 +79,17 @@ export function PickExercise({ workout, sets }: { workout: Workout; sets: WorkSe
       )}
 
       {!searching && done.length > 0 && (
-        <section className={styles.done} aria-label="Done today">
-          {done.map(({ stationId, sets: own }) => {
+        <section aria-labelledby="done-today">
+          <h2 className="label" id="done-today">Done today</h2>
+          <div className="group">{done.map(({ stationId, sets: own }) => {
             const station = stations.get(stationId);
             const measure = measureOf(own);
             return station && (
-              <Row key={stationId} title={exerciseOf(station).name} detail={`${plural(own.length, 'set')}, ${totalText(totalOf(own, measure), measure)}`}
-                drawing={<span className={styles.tick}><Check size={18} aria-hidden /></span>} end="Add a set" onClick={() => log(stationId)} />
+              <Row key={stationId} title={exerciseOf(station).name} detail={`${plural(own.length, 'set')}, ${totalText(totalOf(own, measure), measure)}`} end={<Tappable text="Add a set" />}
+                onClick={() => log(stationId)} />
             );
-          })}
-          <button type="button" className={styles.finish} onClick={() => void finish()}>Finish workout</button>
+          })}</div>
+          <button type="button" className={`button ${styles.finish}`} onClick={() => void finish()}>Finish workout</button>
         </section>
       )}
 
@@ -109,7 +111,7 @@ export function PickExercise({ workout, sets }: { workout: Workout; sets: WorkSe
           <Plus size={22} strokeWidth={1.75} aria-hidden /><span className={styles.wrap}>{searching ? `Add “${typed.trim()}” as a new one` : 'Add your own exercise'}</span>
         </button>
       )}
-      {!sets.length && !searching && <button type="button" className={styles.cancel} onClick={() => void run(service.finishWorkout(workout, 0))}>Not training after all</button>}
+      {!sets.length && !searching && <button type="button" className={`button ${styles.cancel}`} onClick={() => void run(service.finishWorkout(workout, 0))}>Not training after all</button>}
 
       {open?.kind === 'gym' && <ChangeGymSheet workout={workout} onClose={() => setOpen(null)} />}
       {open?.kind === 'new' && <NewExerciseSheet name={typed.trim()} onClose={() => setOpen(null)} onAdded={(exercise) => { setOpen(null); void pick(exercise); }} />}

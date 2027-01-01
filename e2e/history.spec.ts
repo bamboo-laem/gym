@@ -20,22 +20,35 @@ test('a deleted workout can be put back', async ({ page }) => {
   await expect(page.getByText('Yesterday')).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo' }).click();
   await page.goto('/#/progress/bench');
-  await expect(page.getByText('About 75 kg for one rep')).toBeVisible();
+  await expect(page.getByText('Estimated max: 75 kg')).toBeVisible();
+});
+
+test('progress lists every exercise, and opens one', async ({ page }) => {
+  await fill(page, usual);
+  await page.getByRole('link', { name: 'Progress' }).click();
+  await expect(page.getByRole('button', { name: /^Bench press Estimated max: 75 kg ▲ Rising/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Lat pulldown Gym A Estimated max: 10\.4 Too early/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Estimated max|Best set/ })).toHaveCount(8);
+  await page.getByLabel('Find an exercise').fill('ham');
+  await page.getByRole('button', { name: /^Hammer curl/ }).click();
+  await expect(page.getByRole('heading', { name: 'Hammer curl' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to all exercises' }).click();
+  await expect(page.getByRole('heading', { name: 'Progress' })).toBeVisible();
 });
 
 test('progress says what the numbers say', async ({ page }) => {
   await fill(page, usual);
   await page.goto('/#/progress/bench');
-  await expect(page.getByText(/Estimate\. Same since .*, ▲ 3\.7 since /)).toBeVisible();
+  await expect(page.getByText(/Same since .*, ▲ 3\.7 since /)).toBeVisible();
   await expect(page.getByRole('row', { name: /Total, kg 2,060 1,910 ▼ 150/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Reps at 55 kg 11 11 Same/ })).toBeVisible();
   await page.getByRole('button', { name: 'Weight and reps' }).click();
   await expect(page.getByText('Same as last time. Next goal: 12')).toBeVisible();
   await page.getByRole('button', { name: /^65 kg/ }).click();
   await expect(page.getByRole('heading', { name: '4 reps at 65 kg' })).toBeVisible();
-  await page.getByRole('button', { name: 'Change exercise' }).click();
+  await page.getByRole('link', { name: 'Back to all exercises' }).click();
   await page.getByRole('button', { name: /^Hanging leg raise/ }).click();
-  await expect(page.getByText('10 reps in your best set')).toBeVisible();
+  await expect(page.getByText('Best set: 10 reps')).toBeVisible();
 });
 
 test('a goal can be set for the week', async ({ page }) => {

@@ -20,7 +20,7 @@ type ShowToast = (text: string, undo?: () => void) => void;
 const ToastContext = createContext<ShowToast | null>(null);
 
 /**
- * Shows one message at a time, at the top of the screen. A new message replaces the last.
+ * Shows one message at a time, where it is not in the way. A new message replaces the last.
  * An open sheet covers the page and takes every tap, so the message is then shown inside it.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {

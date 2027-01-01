@@ -6,9 +6,7 @@ import type { Unit } from '../../domain/training';
 import { ComparisonTable } from './ComparisonTable';
 import styles from './Strength.module.css';
 import { StrengthChart } from './StrengthChart';
-
-/** More than this and the points run into each other. Older workouts are in History. */
-const SHOWN = 12;
+import { maxText, SHOWN, tenth } from './strengthText';
 
 const WORDS: Record<Direction, (workouts: number) => string> = {
   rising: (n) => `Rising, over ${n} workouts`,
@@ -17,7 +15,6 @@ const WORDS: Record<Direction, (workouts: number) => string> = {
   probablyFalling: (n) => `Probably falling, but not certain with ${n} workouts`,
   falling: (n) => `Falling, over ${n} workouts`,
 };
-const tenth = (value: number) => Math.round(value * 10) / 10;
 
 export function Strength({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const today = useToday();
@@ -34,10 +31,8 @@ export function Strength({ sessions, unit }: { sessions: Session[]; unit: Unit }
 
   return (
     <>
-      <h2 className={styles.now}>
-        {loaded ? `About ${unit === 'kg' ? `${num(Math.round(last.value))} kg` : `number ${num(tenth(last.value))}`} for one rep` : `${num(last.value)} reps in your best set`}
-      </h2>
-      <p className={styles.changes}>{loaded && 'Estimate. '}{changes || 'Do it again to see a change.'}</p>
+      <h2 className={styles.now}>{maxText(last, unit)}</h2>
+      <p className={styles.changes}>{changes || 'Do it again to see a change.'}</p>
       <StrengthChart points={points} trend={trend} loaded={loaded} />
       {trend ? (
         <>

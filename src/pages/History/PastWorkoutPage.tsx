@@ -58,7 +58,7 @@ export function PastWorkoutPage() {
       })}
       <div className={styles.actions}>
         {canContinue && <button type="button" className="button" onClick={() => void run(service.reopenWorkout(workout)).then((worked) => { if (worked) void navigate('/'); })}>Continue this workout</button>}
-        <button type="button" className={styles.delete} onClick={() => setDeleting(true)}>Delete this workout</button>
+        <button type="button" className="button danger" onClick={() => setDeleting(true)}>Delete this workout</button>
       </div>
       {editing && <EditSetSheet set={editing} onClose={() => setEditing(null)} />}
       {deleting && (

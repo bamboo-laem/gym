@@ -9,6 +9,7 @@ import { num, setText } from '../../components/text';
 import { aimFor, suggestSet, type Aim } from '../../domain/nextSet';
 import { measureOf, type Session } from '../../domain/session';
 import { MAX_REPS, MAX_WEIGHT, type Equipment, type Station, type Workout, type WorkSet } from '../../domain/training';
+import { notchesOf, stopsOf } from '../../domain/stops';
 import { repsAround, weightsAround } from '../../domain/wheel';
 import styles from './LogSets.module.css';
 import { OptionsSheet } from './OptionsSheet';
@@ -30,18 +31,25 @@ interface Props {
   workout: Workout;
   /** Earlier workouts on this station, oldest first. */
   past: Session[];
+  /** The latest sets on each other machine of this gym that counts the same way. */
+  neighbours: WorkSet[][];
   /** Sets of this workout, in order. */
   today: WorkSet[];
 }
 
-export function LogSets({ station, workout, past, today }: Props) {
+export function LogSets({ station, workout, past, neighbours, today }: Props) {
   const { service, run } = useServices();
   const { exerciseOf } = useTraining();
   const { steps } = useSettings();
   const navigate = useNavigate();
   const { name, equipment } = exerciseOf(station);
   const last = past.at(-1);
-  const step = steps[station.id] ?? FIRST_STEP[equipment];
+  const ownStep = steps[station.id];
+  const step = ownStep ?? FIRST_STEP[equipment];
+  // Worked out once, so that the wheel keeps its notches while it is used.
+  const [stops] = useState(() => (station.gymId === null || station.unit !== 'kg' ? []
+    : stopsOf([...past.flatMap(({ sets }) => sets), ...today].map((set) => set.weight), neighbours.map((sets) => sets.map((set) => set.weight)))));
+  const usesStops = ownStep === undefined && stops.length > 0;
 
   const [picked, setPicked] = useState(() => suggestSet(today, last) ?? { ...FIRST[equipment], ...(station.unit === 'number' && { weight: FIRST_NUMBER }) });
   // Changes when the wheels must move by themselves.
@@ -49,12 +57,18 @@ export function LogSets({ station, workout, past, today }: Props) {
   const [open, setOpen] = useState<'options' | 'step' | 'type' | 'sets' | 'machine' | null>(null);
   const busyUntil = useRef(0);
   const move = (to: { weight: number; reps: number }) => { setPicked(to); setTurn((n) => n + 1); };
-  const around = useCallback((weight: number) => weightsAround(weight, step), [step]);
+  const around = useCallback((weight: number) => (usesStops ? notchesOf(stops, weight, step) : weightsAround(weight, step)), [usesStops, stops, step]);
 
   const all = [...past.flatMap(({ sets }) => sets), ...today];
   // Before the first set, nothing says yet how the work is counted.
   const measure = all.length ? measureOf(all) : station.unit === 'kg' && equipment !== 'body' ? 'kg' : 'reps';
   const { weight, reps } = picked;
+
+  /** Null goes back to the weights that the machine is known to have. */
+  function changeStep(value: number | null) {
+    const others = Object.fromEntries(Object.entries(steps).filter(([id]) => id !== station.id));
+    saveSettings({ steps: value === null ? others : { ...others, [station.id]: value } });
+  }
 
   async function save() {
     // A second tap by accident would log the same set again.
@@ -69,7 +83,7 @@ export function LogSets({ station, workout, past, today }: Props) {
   }
 
   return (
-    <div className={`page ${styles.page}`}>
+    <div className={`page ${styles.page}`} data-logging>
       <header className={styles.head}>
         <Link to="/" className={styles.back} aria-label="Back to the exercises"><ChevronLeft size={24} strokeWidth={1.75} aria-hidden /></Link>
         <h1>{name}</h1>
@@ -77,14 +91,14 @@ export function LogSets({ station, workout, past, today }: Props) {
         <button type="button" className={styles.more} aria-label="More" onClick={() => setOpen('options')}><Ellipsis size={22} aria-hidden /></button>
       </header>
 
-      <VolumeToday today={today} last={last} measure={measure} />
+      <VolumeToday today={today} last={last} measure={measure} onCopy={({ weight: again, reps: asMany }) => move({ weight: again, reps: asMany })} />
 
       <div className={styles.line}>
         <h2>Set {today.length + 1}</h2>
         <p className={styles.hint} aria-live="polite">{aimText(aimFor(weight, today, last))}</p>
       </div>
       <div className={styles.wheels}>
-        <Wheel key={`weight ${turn} ${step}`} label="Weight" unit={station.unit === 'kg' ? 'kg' : 'on it'} start={weight} around={around}
+        <Wheel key={`weight ${turn} ${usesStops} ${step}`} label="Weight" unit={station.unit === 'kg' ? 'kg' : 'on it'} start={weight} around={around}
           onChange={(value) => setPicked((now) => ({ ...now, weight: value }))} onType={() => setOpen('type')} />
         <Wheel key={`reps ${turn}`} label="Reps" unit="reps" start={reps} around={repsAround}
           onChange={(value) => setPicked((now) => ({ ...now, reps: value }))} onType={() => setOpen('type')} />
@@ -92,10 +106,10 @@ export function LogSets({ station, workout, past, today }: Props) {
       <button type="button" className={styles.save} aria-label={`Save set, ${setText({ weight, unit: station.unit, reps })}`} onClick={() => void save()}>Save set</button>
 
       {open === 'options' && (
-        <OptionsSheet title={name} setCount={today.length} step={`${num(step)}${station.unit === 'kg' ? ' kg' : ''}`}
+        <OptionsSheet title={name} setCount={today.length} step={usesStops ? 'Weights you use' : `${num(step)}${station.unit === 'kg' ? ' kg' : ''}`}
           machine={station.gymId === null ? null : station.name || (station.unit === 'kg' ? 'In kg' : 'Numbers')} onPick={setOpen} onClose={() => setOpen(null)} />
       )}
-      {open === 'step' && <StepSheet step={step} onClose={() => setOpen(null)} onChange={(value) => saveSettings({ steps: { ...steps, [station.id]: value } })} />}
+      {open === 'step' && <StepSheet step={usesStops ? null : step} hasStops={stops.length > 0} onClose={() => setOpen(null)} onChange={changeStep} />}
       {open === 'type' && (
         <NumberSheet title="Type exact numbers" action="Set the wheels" onClose={() => setOpen(null)}
           fields={[

@@ -1,6 +1,7 @@
-import { ChevronRight, Pencil, Replace, SlidersHorizontal } from 'lucide-react';
+import { Pencil, Replace, SlidersHorizontal } from 'lucide-react';
 import { Row } from '../../components/Row';
 import { Sheet } from '../../components/Sheet';
+import { Tappable } from '../../components/Tappable';
 import styles from './OptionsSheet.module.css';
 
 interface Props {
@@ -17,11 +18,9 @@ interface Props {
 export const OptionsSheet = ({ title, setCount, step, machine, onPick, onClose }: Props) => (
   <Sheet title={title} onClose={onClose} short>
     <div className={styles.rows}>
-      {setCount > 0 && <Row drawing={<Pencil size={20} strokeWidth={1.75} aria-hidden />} title="Fix a set" end={<End text={`${setCount} today`} />} onClick={() => onPick('sets')} />}
-      <Row drawing={<SlidersHorizontal size={20} strokeWidth={1.75} aria-hidden />} title="Weight steps" end={<End text={step} />} onClick={() => onPick('step')} />
-      {machine !== null && <Row drawing={<Replace size={20} strokeWidth={1.75} aria-hidden />} title="Machine" end={<End text={machine} />} onClick={() => onPick('machine')} />}
+      {setCount > 0 && <Row drawing={<Pencil size={20} strokeWidth={1.75} aria-hidden />} title="Fix a set" end={<Tappable text={`${setCount} today`} />} onClick={() => onPick('sets')} />}
+      <Row drawing={<SlidersHorizontal size={20} strokeWidth={1.75} aria-hidden />} title="Weight steps" end={<Tappable text={step} />} onClick={() => onPick('step')} />
+      {machine !== null && <Row drawing={<Replace size={20} strokeWidth={1.75} aria-hidden />} title="Machine" end={<Tappable text={machine} />} onClick={() => onPick('machine')} />}
     </div>
   </Sheet>
 );
-
-const End = ({ text }: { text: string }) => <span className={styles.end}>{text}<ChevronRight size={18} strokeWidth={1.75} aria-hidden /></span>;

@@ -1,0 +1,9 @@
+.row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 66px; padding: 10px 0; text-align: left; }
+.what { flex: 1; overflow-wrap: anywhere; }
+.what > *, .end > * { display: block; }
+.name { font-size: calc(16px * var(--type)); font-weight: 500; line-height: 1.3; }
+.quiet { color: var(--text-2); font-size: calc(14px * var(--type)); }
+.end { flex: none; width: calc(86px * var(--type)); text-align: right; }
+.end b { min-height: 1.3em; font-weight: 500; }
+/* The name needs the room more. */
+@media (max-width: 340px) { .row svg { display: none; } }

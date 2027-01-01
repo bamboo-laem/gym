@@ -5,6 +5,7 @@ import { localDate } from '../src/domain/localDate';
 import { aimFor, suggestSet } from '../src/domain/nextSet';
 import { measureOf, sessionsOf, totalOf } from '../src/domain/session';
 import { firstShown, leadOf, stairsOf } from '../src/domain/stairs';
+import { notchesOf, stopsOf } from '../src/domain/stops';
 import { directionOf, strengthPoints, trendOf } from '../src/domain/strength';
 import { goalFor, weeksOf } from '../src/domain/week';
 import { activeWorkout, byStation, IDLE_MS } from '../src/domain/workout';
@@ -71,6 +72,25 @@ describe('the stairs of a workout', () => {
     expect(firstShown(12, 0, 8)).toBe(0);
     expect(firstShown(12, 7, 8)).toBe(1);
     expect(firstShown(12, 12, 8)).toBe(4);
+  });
+});
+
+describe('the weights of a machine', () => {
+  const others = [[32, 36, 41, 46], [36, 41, 50, 64], [41, 46, 50, 59], [7, 64]];
+  test('are its own, and those that other machines share', () => {
+    // 41 is too near its own 40. 32, 59 and 7 are known from one machine only.
+    expect(stopsOf([27, 40, 55, 40], others)).toEqual([27, 36, 40, 46, 50, 55, 64]);
+  });
+  test('are not guessed from one or two', () => expect(stopsOf([36, 55], others)).toEqual([]));
+  test('are the notches of the wheel', () => {
+    const notches = notchesOf([36, 41, 46, 50, 55], 46, 1);
+    expect(notches.slice(notches.indexOf(36), notches.indexOf(55) + 1)).toEqual([36, 41, 46, 50, 55]);
+  });
+  test('leave no weight out where one could be missing', () => {
+    const notches = notchesOf([20, 27, 32], 32, 1);
+    expect(notches.slice(0, 31)).toEqual([...Array.from({ length: 28 }, (_, i) => i), 32, 33, 34]);
+    expect(new Set(notches).size).toBe(notches.length);
+    expect(notchesOf([20, 25, 30], 27.3, 1)).toContain(27.3);
   });
 });
 

@@ -64,7 +64,7 @@ test('workouts come back on a new phone', async ({ page, context, browser }) => 
   await signIn(phone);
   await expect(phone.getByText('What you did last')).toBeVisible();
   await phone.goto('/#/progress/bench');
-  await expect(phone.getByText('About 75 kg for one rep')).toBeVisible();
+  await expect(phone.getByText('Estimated max: 75 kg')).toBeVisible();
   await other.close();
 });
 

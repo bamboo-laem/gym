@@ -66,7 +66,7 @@ test('last time stands beside today, set by set', async ({ page }) => {
   await page.getByRole('button', { name: /^Bench press/ }).click();
   await expect(page.getByText(/^1,910 kg last time, /)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Workout' })).toHaveAttribute('aria-current', 'page');
-  const last = page.getByRole('list', { name: 'Last time, set by set' });
+  const last = page.getByRole('list', { name: 'Last time. Tap one to copy it' });
   await expect(last.getByRole('listitem')).toHaveText(['25× 10', '45× 10', '55× 11', '55× 11']);
   await wheel(page, 'Reps').press('ArrowUp');
   // What is saved is what stands in the middle, so the wheel has to arrive first.
@@ -75,6 +75,36 @@ test('last time stands beside today, set by set', async ({ page }) => {
   await expect(page.getByText('▲ 25 kg ahead of last time after 1 set')).toBeVisible();
   await expect(last.locator('[aria-current]')).toHaveText('45× 10');
   await expect(page.getByRole('img', { name: 'Sets today: 25 kg for 11 reps' })).toBeVisible();
+});
+
+test('a set of last time is copied with one tap', async ({ page }) => {
+  await fill(page, usual);
+  await page.getByRole('button', { name: 'Start here' }).click();
+  await page.getByRole('button', { name: /^Bench press/ }).click();
+  await page.getByRole('button', { name: 'Copy 45 kg for 10 reps' }).click();
+  await expect(save(page)).toHaveAccessibleName('Save set, 45 kg for 10 reps');
+  await expect(wheel(page, 'Weight')).toHaveAttribute('aria-valuenow', '45');
+});
+
+test('the wheel stops at the weights of a machine, until a step is chosen', async ({ page }) => {
+  await fill(page, usual);
+  await page.getByRole('button', { name: 'Start here' }).click();
+  await page.getByRole('button', { name: /^Lat pulldown/ }).click();
+  await page.getByRole('button', { name: /With kg/ }).click();
+  await wheel(page, 'Weight').press('ArrowUp');
+  await expect(save(page)).toHaveAccessibleName('Save set, 35 kg for 12 reps');
+  const choose = async (name: string) => {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('button', { name: /^Weight steps/ }).click();
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+  await choose('1');
+  await wheel(page, 'Weight').press('ArrowUp');
+  await expect(save(page)).toHaveAccessibleName('Save set, 36 kg for 12 reps');
+  await choose('The weights you use here');
+  await wheel(page, 'Weight').press('ArrowUp');
+  await expect(save(page)).toHaveAccessibleName('Save set, 40 kg for 12 reps');
 });
 
 test('a long turn never runs out of numbers', async ({ page }) => {
@@ -111,7 +141,7 @@ test('a set can be corrected, removed and put back', async ({ page }) => {
   await save(page).click();
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('button', { name: /^Fix a set/ }).click();
-  await page.getByRole('button', { name: /25 kg for 10 reps/ }).click();
+  await page.getByRole('button', { name: /25 kg for 10 reps Change/ }).click();
   for (const key of ['3', '0']) await page.getByRole('button', { name: key, exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: /30 kg for 10 reps/ }).click();
