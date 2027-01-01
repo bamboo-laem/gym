@@ -16,7 +16,8 @@ What the user has approved, so that nobody opens it again. The pictures and prot
 
 - **Friendly but neat, not bulky**: PT Root UI in regular and medium only, thin equipment drawings, plain sentences, soft groups, tight rows (`prototypes/pickers/neat.js`).
 - **Starting**: pick the gym (last one first), pick the exercise (recent first, muscles, search, add new), pick the machine only when that gym has more than one.
-- **Logging is layout J**: one large block for today beside bars for earlier workouts, with a line at last time's total.
+- **Logging is B1, the stairs** (1 January 2027, `prototypes/logging/stairs-B1-B2.png`), in place of layout J: each set of today climbs from the one before, last time's sets are dashed steps with their weight and reps, and a row below keeps all of those in view.
+- **The logging screen stays clean**: only what every set needs. Fixing a set, weight steps and the machine are behind ⋯. Next is a button at the top, away from Save set. A tap on the chosen number types it. Anything that can be tapped looks like it.
 
 ## Built, but not shown to the user as a picture first
 

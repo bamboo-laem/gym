@@ -4,6 +4,7 @@ import { ladderOf, repsAt, workingWeight } from '../src/domain/ladder';
 import { localDate } from '../src/domain/localDate';
 import { aimFor, suggestSet } from '../src/domain/nextSet';
 import { measureOf, sessionsOf, totalOf } from '../src/domain/session';
+import { firstShown, leadOf, stairsOf } from '../src/domain/stairs';
 import { directionOf, strengthPoints, trendOf } from '../src/domain/strength';
 import { goalFor, weeksOf } from '../src/domain/week';
 import { activeWorkout, byStation, IDLE_MS } from '../src/domain/workout';
@@ -52,6 +53,24 @@ describe('the next set', () => {
   test('says when a weight or an exercise is new', () => {
     expect(aimFor(60, [], last)).toEqual({ kind: 'newWeight' });
     expect(aimFor(55, [], undefined)).toEqual({ kind: 'first' });
+  });
+});
+
+describe('the stairs of a workout', () => {
+  test('climb from set to set', () => {
+    expect(stairsOf(last.sets.slice(0, 3), 'kg').map(({ from, size }) => [from, size])).toEqual([[0, 250], [250, 450], [700, 260]]);
+  });
+  test('compare after the same number of sets', () => {
+    expect(leadOf([setOf(25, 10), setOf(45, 12)], last, 'kg')).toBe(90);
+    expect(leadOf([setOf(25, 8)], last, 'reps')).toBe(-2);
+    expect(leadOf([], last, 'kg')).toBe(0);
+    expect(leadOf([...last.sets, setOf(20, 10)], last, 'kg')).toBe(200);
+  });
+  test('keep the next set in view', () => {
+    expect(firstShown(4, 3, 4)).toBe(0);
+    expect(firstShown(12, 0, 8)).toBe(0);
+    expect(firstShown(12, 7, 8)).toBe(1);
+    expect(firstShown(12, 12, 8)).toBe(4);
   });
 });
 

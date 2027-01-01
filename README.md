@@ -8,7 +8,7 @@ A private gym log for one person. It works offline and keeps everything on the p
 - **History**: every workout, which can be corrected or deleted.
 - **Settings**: three dark themes, text size, the online backup, backup files and safety copies.
 
-![Starting, picking an exercise, logging a set, and what comes next](docs/pictures/app-1.png)
+![Starting, picking an exercise, logging a set, and its options](docs/pictures/app-1.png)
 ![The week, strength, history and the online backup](docs/pictures/app-2.png)
 
 ## Run it

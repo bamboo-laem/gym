@@ -1,0 +1,5 @@
+.total { margin-top: 10px; font-size: calc(36px * var(--type)); font-weight: 500; line-height: 1; }
+.total small { margin-left: 6px; color: var(--text-2); font-size: calc(16px * var(--type)); font-weight: 400; }
+.compared { min-height: 1.3em; margin-top: 5px; color: var(--text-2); }
+.compared b { color: var(--text); font-weight: 500; }
+@media (max-height: 700px) { .total { margin-top: 2px; font-size: calc(28px * var(--type)); } }

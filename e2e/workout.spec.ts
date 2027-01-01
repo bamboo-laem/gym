@@ -11,8 +11,9 @@ test('from nothing to a first workout, which is still there after a reload', asy
   await page.getByRole('button', { name: 'Start here' }).click();
   await page.getByLabel('Find an exercise').fill('bench');
   await page.getByRole('button', { name: /^Bench press/ }).click();
-  await expect(page.getByText('Your first time. Start light.')).toBeVisible();
-  await expect(save(page)).toHaveText('Save 20 kg for 10 reps');
+  await expect(page.getByText('Last time')).toHaveCount(0);
+  await expect(page.getByText('0kg today')).toBeVisible();
+  await expect(save(page)).toHaveAccessibleName('Save set, 20 kg for 10 reps');
   await save(page).click();
   await expect(page.getByRole('heading', { name: 'Set 2' })).toBeVisible();
   await page.reload();
@@ -30,28 +31,47 @@ test('the wheels start from last time, turn, and take typed numbers', async ({ p
   await fill(page, usual);
   await page.getByRole('button', { name: 'Start here' }).click();
   await page.getByRole('button', { name: /^Bench press/ }).click();
-  await expect(save(page)).toHaveText('Save 25 kg for 10 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 25 kg for 10 reps');
   await wheel(page, 'Weight').evaluate((box) => { box.scrollTop += (box.firstElementChild as HTMLElement).offsetHeight * 4; });
-  await expect(save(page)).toHaveText('Save 30 kg for 10 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 30 kg for 10 reps');
   await wheel(page, 'Reps').press('ArrowUp');
-  await expect(save(page)).toHaveText('Save 30 kg for 11 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 30 kg for 11 reps');
 
-  await page.getByRole('button', { name: 'Steps of' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: /^Weight steps/ }).click();
   await page.getByRole('button', { name: '0.5', exact: true }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached' });
   await wheel(page, 'Weight').press('ArrowUp');
-  await expect(save(page)).toHaveText('Save 30.5 kg for 11 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 30.5 kg for 11 reps');
   // The step belongs to the exercise.
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Steps of 0.5 kg' })).toBeVisible();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Weight steps 0.5 kg' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
 
-  await page.getByRole('button', { name: 'Type it' }).click();
+  // A tap on the number in the middle types it.
+  await wheel(page, 'Weight').click();
   for (const key of ['5', '2', 'Point', '3']) await page.getByRole('button', { name: key, exact: true }).click();
   await page.getByRole('button', { name: /^Reps:/ }).click();
   for (const key of ['1', '4']) await page.getByRole('button', { name: key, exact: true }).click();
   await page.getByRole('button', { name: 'Set the wheels' }).click();
-  await expect(save(page)).toHaveText('Save 52.3 kg for 14 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 52.3 kg for 14 reps');
   await expect(wheel(page, 'Weight')).toHaveAttribute('aria-valuenow', '52.3');
+});
+
+test('last time stands beside today, set by set', async ({ page }) => {
+  await fill(page, usual);
+  await page.getByRole('button', { name: 'Start here' }).click();
+  await page.getByRole('button', { name: /^Bench press/ }).click();
+  await expect(page.getByText(/^1,910 kg last time, /)).toBeVisible();
+  const last = page.getByRole('list', { name: 'Last time, set by set' });
+  await expect(last.getByRole('listitem')).toHaveText(['25× 10', '45× 10', '55× 11', '55× 11']);
+  await wheel(page, 'Reps').press('ArrowUp');
+  await save(page).click();
+  await expect(page.getByText('▲ 25 kg ahead of last time after 1 set')).toBeVisible();
+  await expect(last.locator('[aria-current]')).toHaveText('45× 10');
+  await expect(page.getByRole('img', { name: 'Sets today: 25 kg for 11 reps' })).toBeVisible();
 });
 
 test('a long turn never runs out of numbers', async ({ page }) => {
@@ -68,7 +88,7 @@ test('a long turn never runs out of numbers', async ({ page }) => {
     const { left, top, width, height } = box.getBoundingClientRect();
     return document.elementFromPoint(left + width / 2, top + height / 2)!.textContent;
   });
-  await expect(save(page)).toContainText(middle.replace('kg', ''));
+  await expect(save(page)).toHaveAccessibleName(new RegExp(`Save set, ${middle.replace('kg', '')} kg`));
 });
 
 test('two quick taps save one set', async ({ page }) => {
@@ -86,7 +106,8 @@ test('a set can be corrected, removed and put back', async ({ page }) => {
   await page.getByRole('button', { name: 'Start here' }).click();
   await page.getByRole('button', { name: /^Bench press/ }).click();
   await save(page).click();
-  await page.getByRole('button', { name: 'Edit sets' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: /^Fix a set/ }).click();
   await page.getByRole('button', { name: /25 kg for 10 reps/ }).click();
   for (const key of ['3', '0']) await page.getByRole('button', { name: key, exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -102,11 +123,12 @@ test('each machine keeps its own history', async ({ page }) => {
   await page.getByRole('button', { name: 'Start here' }).click();
   await page.getByRole('button', { name: /^Lat pulldown/ }).click();
   await page.getByRole('button', { name: /With numbers/ }).click();
-  await expect(save(page)).toHaveText('Save Number 7 for 12 reps');
-  await expect(page.getByText('12 reps last time. Try more weight.')).toBeVisible();
-  await page.getByRole('button', { name: 'Change machine' }).click();
+  await expect(save(page)).toHaveAccessibleName('Save set, Number 7 for 12 reps');
+  await expect(page.getByText('Try more weight')).toBeVisible();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: /^Machine/ }).click();
   await page.getByRole('button', { name: /With kg/ }).click();
-  await expect(save(page)).toHaveText('Save 30 kg for 12 reps');
+  await expect(save(page)).toHaveAccessibleName('Save set, 30 kg for 12 reps');
 });
 
 test('a machine from one gym is unknown in another', async ({ page }) => {
@@ -116,7 +138,7 @@ test('a machine from one gym is unknown in another', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Bench press 55 kg for 11 reps/ })).toBeVisible();
   await page.getByRole('button', { name: /^Lat pulldown/ }).click();
   await page.getByRole('button', { name: /Just numbers/ }).click();
-  await expect(page.getByText('Your first time. Start light.')).toBeVisible();
+  await expect(page.getByText('Last time')).toHaveCount(0);
 });
 
 test('a missing exercise is added from the search', async ({ page }) => {

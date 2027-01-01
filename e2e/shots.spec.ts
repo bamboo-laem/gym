@@ -28,9 +28,10 @@ test('pictures', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Bench press/ }).click(); await shot('03-log-empty');
   for (const n of [1, 2, 3]) { await page.waitForTimeout(550); await page.getByRole('button', { name: /^Save / }).click(); await page.getByRole('heading', { name: `Set ${n + 1}` }).waitFor(); }
   await shot('04-log');
-  await page.getByRole('button', { name: 'Type it' }).click(); await shot('05-type');
+  await page.getByRole('spinbutton', { name: 'Weight' }).click(); await shot('05-type');
   await page.getByRole('button', { name: 'Close' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached' });
-  await page.getByRole('button', { name: 'Steps of' }).click(); await shot('06-step');
+  await page.getByRole('button', { name: 'More', exact: true }).click(); await shot('18-more');
+  await page.getByRole('button', { name: /^Weight steps/ }).click(); await shot('06-step');
   await page.getByRole('button', { name: 'Close' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Next exercise' }).click(); await shot('07-next');
   await page.getByRole('button', { name: /^Lat pulldown/ }).click(); await shot('08-machine');

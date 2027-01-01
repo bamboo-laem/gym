@@ -1,26 +1,27 @@
 /* Everything is on one screen, so that nothing has to be scrolled between sets. The chart takes what is left. */
-.page { --notch: 36px; }
+.page { --notch: 42px; }
 .head { display: flex; align-items: center; min-height: var(--tap); }
 .back { display: grid; place-items: center; width: 36px; height: var(--tap); margin-left: -12px; }
 .head h1 { flex: 1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(22px * var(--type)); overflow-wrap: anywhere; }
-.on { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-height: var(--tap); max-width: 38%; padding-left: 12px; color: var(--text-2); font-size: calc(14px * var(--type)); }
-.on span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.line h2 { flex: none; padding-top: 14px; }
-.line .hint { padding-top: 14px; color: var(--text-2); font-size: calc(14px * var(--type)); text-align: right; }
-.line button { min-height: var(--tap); font-weight: 500; }
-.wheels { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
-.wheels::before { content: ''; position: absolute; inset: calc(var(--notch) * 2) 0; border-radius: 12px; background: var(--surface); }
+.next, .more { flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; height: var(--tap); font-weight: 500; }
+.next { margin-left: 10px; padding: 0 14px; border-radius: 14px; background: var(--old); }
+.more { width: var(--tap); margin-left: 8px; border-radius: 50%; background: var(--surface); }
+.line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 14px 0 4px; }
+.line h2 { flex: none; font-size: calc(17px * var(--type)); }
+.hint { color: var(--text-2); text-align: right; }
+.wheels { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 14px; }
+.wheels::before { content: ''; position: absolute; inset: var(--notch) 0; border-radius: 12px; background: var(--surface); }
 .save {
-  min-height: 50px; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+  min-height: 54px; margin-bottom: 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent);
   font-size: calc(16px * var(--type)); font-weight: 500; transition: transform 120ms ease-out;
 }
 .save:active { transform: scale(0.98); }
 @media (max-height: 700px) {
-  .page { --notch: 30px; padding-top: calc(env(safe-area-inset-top, 0px) + 4px); }
+  .page { --notch: 36px; padding-top: calc(env(safe-area-inset-top, 0px) + 4px); }
+  .line { margin-top: 8px; }
+  .wheels { margin-bottom: 8px; }
+  .save { min-height: 50px; margin-bottom: 14px; }
 }
-@media (max-height: 600px) {
-  .page { --notch: 25px; }
-  .line h2, .line .hint { padding-top: 4px; }
-  .head h1 { font-size: calc(18px * var(--type)); }
-}
+@media (max-height: 600px) { .head h1 { font-size: calc(18px * var(--type)); } }
+/* The arrow alone, so that the name keeps its room. */
+@media (max-width: 350px) { .next span { display: none; } }

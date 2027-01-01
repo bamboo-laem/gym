@@ -1,19 +1,20 @@
-import { ChevronDown, ChevronLeft } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Ellipsis } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useServices, useTraining } from '../../app/TrainingContext';
 import { saveSettings, useSettings } from '../../app/useSettings';
 import { MachineSheet } from '../../components/MachineSheet';
 import { NumberSheet } from '../../components/NumberSheet';
-import { EQUIPMENT_NAMES, num, plural, setText, weightText } from '../../components/text';
+import { num, setText } from '../../components/text';
 import { aimFor, suggestSet, type Aim } from '../../domain/nextSet';
-import { measureOf, totalOf, type Session } from '../../domain/session';
+import { measureOf, type Session } from '../../domain/session';
 import { MAX_REPS, MAX_WEIGHT, type Equipment, type Station, type Workout, type WorkSet } from '../../domain/training';
 import { repsAround, weightsAround } from '../../domain/wheel';
 import styles from './LogSets.module.css';
+import { OptionsSheet } from './OptionsSheet';
 import { SetsSheet } from './SetsSheet';
 import { StepSheet } from './StepSheet';
-import { VolumeChart } from './VolumeChart';
+import { VolumeToday } from './VolumeToday';
 import { Wheel } from './Wheel';
 
 /** Where the wheels start on something that was never done. */
@@ -45,12 +46,14 @@ export function LogSets({ station, workout, past, today }: Props) {
   const [picked, setPicked] = useState(() => suggestSet(today, last) ?? { ...FIRST[equipment], ...(station.unit === 'number' && { weight: FIRST_NUMBER }) });
   // Changes when the wheels must move by themselves.
   const [turn, setTurn] = useState(0);
-  const [open, setOpen] = useState<'step' | 'type' | 'sets' | 'machine' | null>(null);
+  const [open, setOpen] = useState<'options' | 'step' | 'type' | 'sets' | 'machine' | null>(null);
   const busyUntil = useRef(0);
   const move = (to: { weight: number; reps: number }) => { setPicked(to); setTurn((n) => n + 1); };
   const around = useCallback((weight: number) => weightsAround(weight, step), [step]);
 
-  const measure = measureOf([...past.flatMap(({ sets }) => sets), ...today]);
+  const all = [...past.flatMap(({ sets }) => sets), ...today];
+  // Before the first set, nothing says yet how the work is counted.
+  const measure = all.length ? measureOf(all) : station.unit === 'kg' && equipment !== 'body' ? 'kg' : 'reps';
   const { weight, reps } = picked;
 
   async function save() {
@@ -70,20 +73,15 @@ export function LogSets({ station, workout, past, today }: Props) {
       <header className={styles.head}>
         <Link to="/" className={styles.back} aria-label="Back to the exercises"><ChevronLeft size={24} strokeWidth={1.75} aria-hidden /></Link>
         <h1>{name}</h1>
-        {station.gymId === null
-          ? <span className={styles.on}>{EQUIPMENT_NAMES[equipment]}</span>
-          : <button type="button" className={styles.on} onClick={() => setOpen('machine')} aria-label="Change machine"><span>{station.name || (station.unit === 'kg' ? 'In kg' : 'Numbers')}</span><ChevronDown size={14} aria-hidden /></button>}
+        <button type="button" className={styles.next} aria-label="Next exercise" onClick={() => void navigate('/')}><span>Next</span><ArrowRight size={19} strokeWidth={1.75} aria-hidden /></button>
+        <button type="button" className={styles.more} aria-label="More" onClick={() => setOpen('options')}><Ellipsis size={22} aria-hidden /></button>
       </header>
 
-      <VolumeChart past={past} total={totalOf(today, measure)} measure={measure} />
+      <VolumeToday today={today} last={last} measure={measure} />
 
       <div className={styles.line}>
         <h2>Set {today.length + 1}</h2>
-        <p className={styles.hint} aria-live="polite">{aimText(aimFor(weight, today, last), weightText(weight, station.unit))}</p>
-      </div>
-      <div className={styles.line}>
-        <button type="button" onClick={() => setOpen('step')}>Steps of {num(step)}{station.unit === 'kg' ? ' kg' : ''}</button>
-        <button type="button" onClick={() => setOpen('type')}>Type it</button>
+        <p className={styles.hint} aria-live="polite">{aimText(aimFor(weight, today, last))}</p>
       </div>
       <div className={styles.wheels}>
         <Wheel key={`weight ${turn} ${step}`} label="Weight" unit={station.unit === 'kg' ? 'kg' : 'on it'} start={weight} around={around}
@@ -91,12 +89,12 @@ export function LogSets({ station, workout, past, today }: Props) {
         <Wheel key={`reps ${turn}`} label="Reps" unit="reps" start={reps} around={repsAround}
           onChange={(value) => setPicked((now) => ({ ...now, reps: value }))} onType={() => setOpen('type')} />
       </div>
-      <button type="button" className={styles.save} onClick={() => void save()}>Save {setText({ weight, unit: station.unit, reps })}</button>
-      <div className={styles.line}>
-        <button type="button" disabled={!today.length} onClick={() => setOpen('sets')}>Edit sets</button>
-        <button type="button" onClick={() => void navigate('/')}>Next exercise</button>
-      </div>
+      <button type="button" className={styles.save} aria-label={`Save set, ${setText({ weight, unit: station.unit, reps })}`} onClick={() => void save()}>Save set</button>
 
+      {open === 'options' && (
+        <OptionsSheet title={name} setCount={today.length} step={`${num(step)}${station.unit === 'kg' ? ' kg' : ''}`}
+          machine={station.gymId === null ? null : station.name || (station.unit === 'kg' ? 'In kg' : 'Numbers')} onPick={setOpen} onClose={() => setOpen(null)} />
+      )}
       {open === 'step' && <StepSheet step={step} onClose={() => setOpen(null)} onChange={(value) => saveSettings({ steps: { ...steps, [station.id]: value } })} />}
       {open === 'type' && (
         <NumberSheet title="Type exact numbers" action="Set the wheels" onClose={() => setOpen(null)}
@@ -112,11 +110,12 @@ export function LogSets({ station, workout, past, today }: Props) {
   );
 }
 
-function aimText(aim: Aim, weight: string): string {
+/** In a few words. The numbers of last time stand just above. */
+function aimText(aim: Aim): string {
   switch (aim.kind) {
-    case 'first': return 'Your first time. Start light.';
-    case 'newWeight': return `${weight} is new since last time`;
-    case 'moreReps': return `Last time ${plural(aim.last, 'rep')}. Aim for ${aim.aim}.`;
-    case 'moreWeight': return `${aim.last} reps last time. Try more weight.`;
+    case 'first': return '';
+    case 'newWeight': return 'New weight';
+    case 'moreReps': return `Aim for ${aim.aim} reps`;
+    case 'moreWeight': return 'Try more weight';
   }
 }

@@ -1,0 +1,23 @@
+.stairs, .row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px; }
+/* Takes what is left of the screen. The space above is for the number of a very low step at the top. */
+.stairs { flex: 1 1 0; min-height: 84px; max-height: 320px; margin-top: 20px; font-size: calc(14px * var(--type)); }
+.column { position: relative; }
+.step, .under { position: absolute; inset-inline: 0; transition: height 340ms cubic-bezier(0.4, 0, 0.2, 1); }
+.under { bottom: 0; background: var(--surface); }
+.step { container-type: size; min-height: 4px; border-radius: 5px; }
+.done { border-bottom: 2px solid var(--bg); background: var(--accent); background-clip: padding-box; color: var(--on-accent); font-weight: 500; }
+.next, .later { border: 1.5px dashed var(--past); color: var(--text-2); }
+.next { border-color: var(--text); color: var(--text); }
+.numbers { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 4px; line-height: 1.15; white-space: nowrap; }
+.step .numbers { position: absolute; inset: 0; }
+/* A low step has no room inside, so its numbers stand on top of it. */
+@container (max-height: 20px) { .step .numbers { inset: auto 0 calc(100% + 3px); } .done .numbers { color: var(--text); } }
+.label { margin-top: 10px; color: var(--text-2); font-size: calc(13px * var(--type)); }
+.row { margin-top: 4px; }
+.row li { display: grid; place-items: center; min-height: 34px; padding: 3px 0; border-radius: 9px; color: var(--text-2); font-size: calc(14px * var(--type)); }
+.row [aria-current] { background: var(--surface); color: var(--text); font-weight: 500; }
+[data-narrow] { gap: 4px; }
+.stairs[data-narrow], .row[data-narrow] li { font-size: calc(12.5px * var(--type)); }
+[data-narrow] .numbers { flex-direction: column; flex-wrap: nowrap; justify-content: center; }
+@container (max-height: 36px) { [data-narrow] .step .numbers { inset: auto 0 calc(100% + 3px); } [data-narrow] .done .numbers { color: var(--text); } }
+@media (max-height: 700px) { .stairs { margin-top: 10px; } .label { margin-top: 6px; } .row { margin-top: 0; } .row li { min-height: 28px; } }
